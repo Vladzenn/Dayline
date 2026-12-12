@@ -58,7 +58,7 @@ object ReminderScheduler {
     }
 
     private fun scheduleAlarm(context: Context, alarmManager: AlarmManager, scheduleId: Long, date: LocalDate, triggerAt: Long) {
-        val pendingIntent = reminderPendingIntent(context, scheduleId, date, triggerAt, PendingIntent.FLAG_UPDATE_CURRENT)
+        val pendingIntent = reminderPendingIntent(context, scheduleId, date, triggerAt, PendingIntent.FLAG_UPDATE_CURRENT) ?: return
         alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pendingIntent)
     }
 
