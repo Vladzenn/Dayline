@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -15,22 +15,6 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
-      - name: Restore source files on first build
-        run: |
-          if [ -d .source ]; then
-            cat .source/dayline-01-part-*.b64 .source/dayline-02.b64 .source/dayline-03.b64 .source/dayline-04.b64 | tr -d '\r\n' | base64 --decode > /tmp/Dayline-source.tar.gz
-            echo "e66c5096d796ba9e894d08c6eb8d06c7a34dda0097a20cb7ab61cb46688ee1c3  /tmp/Dayline-source.tar.gz" | sha256sum --check
-            tar -xzf /tmp/Dayline-source.tar.gz --strip-components=1 -C .
-            rm -rf .source
-            git show HEAD:.github/workflows/android.yml > .github/workflows/android.yml
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -A
-            if ! git diff --cached --quiet; then
-              git commit -m "Add Dayline Android source"
-              git push origin HEAD:main
-            fi
-          fi
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
@@ -38,6 +22,9 @@ jobs:
           java-version: '17'
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          accept-android-sdk-licenses: true
+          packages: platform-tools
       - name: Install Android platform
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
       - name: Set up Gradle
